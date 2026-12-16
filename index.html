@@ -601,7 +601,25 @@ const NEWSETS3=[
 SETS.push(...NEWSETS3);
 const NEWIDS3=NEWSETS3.map(s=>s.id);
 const ORDER=['Z1','Z2','Z3','Z4','Z5','H1','H2','H3','H4','H5','H6','H9','H7','H8','D1','D2','D3','D4','D5','D6','D7','S1','S2','S3','S4','S5','S6','S7','T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','B1','B2','B3','B4','A1','A2','B5','B6','A3','A4','B7','B8','A5','A6','B9','B10','A7','A8','B11','B12','A9','B13','B14',...NEWIDS,...NEWIDS2,...NEWIDS3,'T12','D10','H11','B16','S9','Z6'];
-function build(id,variant){const s=SETS.find(x=>x.id===id);const seed=(SETS.indexOf(s)+1)*1000+variant*37+7;return s.g(mk(seed))}
+// Optional supplementary sets. Appended after all existing generators so the old seeds never move.
+const EXTRA_SETS=[
+ {id:'EXQ1',tr:'Q',n:'אתגר אופציונלי: שברים בכמה שלבים',i:'<p>בחרו פעולה לפי השאלה, לא לפי המספרים. כששואלים כמה מנות מלאות אפשר להכין, רק המנות השלמות נספרות. בחישוב שברים אפשר לצמצם בדרך, ובסוף בודקים אם הכמות הגיונית.</p>',g:R=>{
+  const n=R.ri(2,5),v=R.ri(2,6),units=R.ri(7,14),d=R.pick([6,8,10,12]),part=R.ri(2,4);
+  const m=(t,a,b,h,e)=>mixq(t+NOTE,a,b,h,e+' '+finF(a,b)+'.');
+  const seg=2*n+1, portions=R.ri(3,9), re=R.ri(1,2), supply=portions*seg+re;
+  const first=2*units+1,last=n*units,per=R.ri(2,5),k=R.ri(3,8);
+  return [
+   m('יש '+MX(n,1,2)+' ליטר. השתמשו ב־'+F(1,4)+' ליטר ואז חילקו את כל השאר שווה בשווה ל־'+v+' כלים. כמה ליטר בכל כלי?',4*n+1,4*v,'חסרו קודם רבע ליטר, ורק אז חלקו במספר הכלים.',M('('+n+' + 1/2 − 1/4) ÷ '+v+' = '+(4*n+1)+'/'+(4*v))),
+   num('בקנקן '+F(supply,d)+' ליטר. כל כוס מלאה מכילה '+F(seg,d)+' ליטר. לכמה כוסות מלאות זה מספיק?',portions,'חשבו כמה פעמים כמות של כוס מלאה נכנסת. אל תספרו כוס חלקית.',M(supply+' ÷ '+seg+' = '+portions+' ושארית '+re)+'. יש '+portions+' כוסות מלאות.'),
+   m('לאחר מילוי כל הכוסות המלאות: בקנקן היו '+F(supply,d)+' ליטר וכל כוס הכילה '+F(seg,d)+'. כמה ליטר נשארו בקנקן?',re,d,'חשבו כמה נלקח במנות מלאות. כתבו את היתרה בליטרים.',M(supply+'/'+d+' − '+portions+' × '+seg+'/'+d+' = '+re+'/'+d)),
+   num('ביום הראשון השתמשו בשליש מהכמות. ביום השני השתמשו ברבע ממה שנשאר. הכמות ההתחלתית הייתה '+12*units+' פריטים. כמה פריטים נשארו בסוף?',6*units,'רבע ביום השני מחושב ממה שנשאר, לא מהכמות ההתחלתית.','אחרי היום הראשון נשארו '+8*units+'. ביום השני השתמשו ב־'+2*units+', ולכן נשארו '+6*units+'.'),
+   num('ביום הראשון השתמשו בחצי מהכמות וביום השני בשליש ממה שנשאר. בסוף נשארו '+units+' פריטים. כמה פריטים היו בהתחלה?',3*units,'עבדו לאחור. ביום השני נשארו שני שלישים ממה שהיה באותו בוקר.','אחרי שתי הפעולות נשאר שליש מהכמות המקורית. '+M(units+' × 3 = '+3*units)+'.'),
+   m('שתי קבוצות קיבלו '+F(first,2)+' ו־'+F(last,n)+' מטרים של חבל. מה ההפרש בין האורכים במטרים?',1,2,'השוו את הכמויות באותה יחידה, ואז חסרו את הקטנה מהגדולה.',M(first+'/2 − '+last+'/'+n+' = '+units+'.5 − '+units+' = 1/2')),
+   m('מתכון אחד דורש '+F(part,d)+' ק״ג קמח. הכינו '+per+' מנות, ואחר כך חילקו את הכמות הכוללת שווה בשווה בין '+k+' מגשים. כמה ק״ג בכל מגש?',part*per,d*k,'כפלו במספר המנות ואז חלקו במספר המגשים.',M(part+'/'+d+' × '+per+' ÷ '+k+' = '+(part*per)+'/'+(d*k))),
+   num('שלושה רבעים מתוך כמות שווים ל־'+3*units+'. חמישית מתוך כמות אחרת שווה ל־'+units+'. בכמה הכמות השנייה גדולה מהראשונה?',units,'שחזרו כל כמות שלמה בנפרד ורק לאחר מכן חשבו את ההפרש.',M(3*units+' ÷ 3 × 4 = '+4*units+'; '+units+' × 5 = '+5*units+'; '+5*units+' − '+4*units+' = '+units))];}}
+];
+const EXTRA_IDS=EXTRA_SETS.map(s=>s.id);
+function build(id,variant){const i=SETS.findIndex(s=>s.id===id),j=EXTRA_IDS.indexOf(id);const s=i>=0?SETS[i]:EXTRA_SETS[j];const seed=(i>=0?(i+1)*1000:200000+[...id].reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,7))+variant*37+7;return s.g(mk(seed))}
 if(typeof module!=='undefined')module.exports={SETS,ORDER,build,fmt};
 const VERSION='2026-10-28-c';
 const FOCUS={tr:'Q',label:'חילוק שברים',note:'החומר שנלמד עכשיו בכיתה (עמ׳ 39–44)',updated:'28.10.2026'};
@@ -615,7 +633,9 @@ const $=document.getElementById('app');
 const FISH=['🐟','🐠','🐡','🦈','🐙','🦀','🐳','🦑','🐬','🦞','🐋','🦭','🐢','🪼','🦐','🐚'];
 const TRACKS=[['Z','חזרה אחרונה לפני המבחן 🏁'],['H','חזרה למבדק 📋'],['D','עשרוניים: עוד תרגול 🔢'],['S','חיבור וכפל שברים ➕✖️'],['T','הכנה למבחן 🎯'],['B','שבר כמנת חילוק (החומר מהכיתה)'],['A','מחזקים את הבסיס'],['N','תוכנית שנתית ו׳: ישר המספרים וצפיפות 🆕'],['W','תוכנית שנתית ו׳: הכמות מהחלק 🆕'],['Q','חילוק שברים — החומר בכיתה עכשיו ⭐'],['X','תוכנית שנתית ו׳: כפל וחילוק עשרוניים 🆕'],['Y','תוכנית שנתית ו׳: יחס 🆕'],['P','תוכנית שנתית ו׳: אחוזים 🆕'],['U','תוכנית שנתית ו׳: מידות עשרוניות 🆕'],['K','תוכנית שנתית ו׳: קנה מידה 🆕'],['C','תוכנית שנתית ו׳: מעגל ועיגול 🆕'],['V','תוכנית שנתית ו׳: גופים ונפחים 🆕'],['R','תוכנית שנתית ו׳: נתונים והסתברות 🆕'],['E','תוכנית שנתית ו׳: הרחבה ובעיות כוללות 🆕']];
 const nextId=()=>ORDER.find(id=>!S.done[id])||null;
-const setOf=id=>SETS.find(s=>s.id===id);
+const setOf=id=>SETS.find(s=>s.id===id)||EXTRA_SETS.find(s=>s.id===id);
+const EXTRA_KEY='giladica-optional-practice-v1';
+let extraRuns={};try{const p=JSON.parse(localStorage.getItem(EXTRA_KEY));if(p&&typeof p==='object'&&!Array.isArray(p))extraRuns=p}catch(e){}
 const dateKey=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const strip=h=>{const d=document.createElement('div');d.innerHTML=h||'';return(d.textContent||'').slice(0,100)};
 const touchQ=(qid,q)=>{if(qid&&!S.q.text[qid])S.q.text[qid]=strip(q.t)};
@@ -671,18 +691,18 @@ function home(filter=null){cur=null;const nx=nextId();const nd=Object.keys(S.don
  const tm=testMode();if(tm)h+='<div class="card" style="border:2px solid #d1495b"><b>🎯 מבחן בעוד '+(tm.days===0?'היום!':tm.days===1?'יום אחד':tm.days+' ימים')+'</b> ('+tm.date.split('-').reverse().join('.')+'). מיקוד המבחן טרם הוזן — התרגול היומי מבוסס בינתיים על חומר הכיתה ('+FOCUS.label+') ונקודות החולשה. מומלץ כל יום גם מבחן עם שעון. <button class="btn" onclick="openSim()">⏱ מבחן עם שעון</button></div>';
  h+='<details class="card home-fold"><summary>עוד דרכים לתרגל</summary>'+
  (nx?'<button class="btn sec" onclick="openSet(\''+nx+'\')">הסט הבא: '+setOf(nx).n+'</button>':'<div class="fish">🏆</div><b>סיימת את כל הסטים! אפשר לחזור לכל סט ולנסות שוב.</b>')+
- '<div class="toolrow"><button class="tbtn" onclick="openExam()">📝 מבחן תרגול</button><button class="tbtn" onclick="openSim()">⏱ מבחן עם שעון</button><button class="tbtn" onclick="liveStats.openWeak(true)">💪 דף תרגול אישי</button></div></details>';
+ '<button class="btn sec" onclick="openSet(\'EXQ1\')">אתגר אופציונלי בשברים</button><div class="toolrow"><button class="tbtn" onclick="openExam()">📝 מבחן תרגול</button><button class="tbtn" onclick="openSim()">⏱ מבחן עם שעון</button><button class="tbtn" onclick="liveStats.openWeak(true)">💪 דף תרגול אישי</button></div></details>';
  h+='<details id="home-library" class="card home-fold"'+(searching?' open':'')+'><summary>כל הסטים · לפי נושא</summary><input class="in" style="font-size:17px;text-align:right;direction:rtl" aria-label="חיפוש סט" placeholder="חיפוש סט…" oninput="home(this.value)" value="'+esc(filter)+'">';
- let found=0;for(const [tr,name] of TRACKS){const ids=ORDER.filter(i=>setOf(i).tr===tr&&(!filter||setOf(i).n.includes(filter)));if(!ids.length)continue;
+ let found=0;for(const [tr,name] of TRACKS){const ids=[...ORDER,...EXTRA_IDS].filter(i=>setOf(i).tr===tr&&(!filter||setOf(i).n.includes(filter)));if(!ids.length)continue;
   found+=ids.length;h+='<details class="home-track"'+(filter?' open':'')+'><summary>'+name+' <small>('+ids.length+')</small></summary>';
-  for(const id of ids){const s=setOf(id),d=S.done[id];h+='<button class="set'+(d?' done':'')+(id===nx?' next':'')+'" onclick="openSet(\''+id+'\')"><span class="no">'+(d?'✓':id)+'</span><span>'+s.n+(d?'<small>עשית '+(S.runs[id]||1)+' פעמים</small>':'')+'</span>'+(id===nx?'<span class="tag">הבא</span>':'')+'</button>'}h+='</details>'}
+  for(const id of ids){const s=setOf(id),extra=EXTRA_IDS.includes(id),d=extra?extraRuns[id]>0:S.done[id];h+='<button class="set'+(d?' done':'')+(id===nx?' next':'')+'" onclick="openSet(\''+id+'\')"><span class="no">'+(d?'✓':extra?'+':id)+'</span><span>'+s.n+(d?'<small>עשית '+((extra?extraRuns[id]:S.runs[id])||1)+' פעמים</small>':'')+'</span>'+(id===nx?'<span class="tag">הבא</span>':'')+'</button>'}h+='</details>'}
  if(!found)h+='<p>לא נמצאו סטים.</p>';h+='</details>';
  h+='<details class="card home-fold"><summary>האוסף שלי'+(S.fish?' · '+S.fish:'')+'</summary><div class="grid">'+(S.fish?Array.from({length:S.fish},(_,i)=>FISH[i%FISH.length]).join(''):'<span style="font-size:16px;color:var(--mut)">כל סט שמסיימים מוסיף דג חדש.</span>')+'</div></details><p style="text-align:center"><button class="lnk" onclick="parent_()">להורה</button></p>';
  $.innerHTML=h;if(!searching)window.scrollTo(0,0);
  const si=$.querySelector('#home-library input');if(si&&searching){si.focus({preventScroll:true});si.setSelectionRange(si.value.length,si.value.length)}}
 function openSet(id){const s=setOf(id);
- $.innerHTML='<div class="top"><button class="lnk" onclick="home()">חזרה</button></div><h2>'+id+'. '+s.n+'</h2><div class="card">'+s.i+'</div><div class="box">8 שאלות קצרות. אם משהו לא יוצא, יש רמז. אין ציון ואין שעון.</div><button class="btn big" onclick="start(\''+id+'\')">יאללה, מתחילים</button>'}
-function start(id){window.giladTrack?.mode('practice',id);const v=S.runs[id]||0;cur={kind:'set',id,v,i:0,first:0,tries:0,sel:null,res:[]};cur.qs=build(id,v);cur.qids=cur.qs.map((_,k)=>id+':'+v+':'+k);show()}
+ $.innerHTML='<div class="top"><button class="lnk" onclick="home()">חזרה</button></div><h2>'+(EXTRA_IDS.includes(id)?'':id+'. ')+s.n+'</h2><div class="card">'+s.i+'</div><div class="box">8 שאלות קצרות. אם משהו לא יוצא, יש רמז. אין ציון ואין שעון.</div><button class="btn big" onclick="start(\''+id+'\')">יאללה, מתחילים</button>'}
+function start(id){const extra=EXTRA_IDS.includes(id);if(!extra)window.giladTrack?.mode('practice',id);const v=(extra?extraRuns[id]:S.runs[id])||0;cur={kind:extra?'extra':'set',id,v,i:0,first:0,tries:0,sel:null,res:[]};cur.qs=build(id,v);cur.qids=cur.qs.map((_,k)=>id+':'+v+':'+k);show()}
 function startRefs(title,refs,kind){window.giladTrack?.mode(kind==='exam'?'quiz':'practice',title);cur={kind,title,i:0,first:0,tries:0,sel:null,res:[]};cur.qs=refs.map(r=>build(r.set,r.v)[r.i]);cur.qids=refs.map(r=>r.set+':'+r.v+':'+r.i);show()}
 function inputs(q){if(q.k==='ch')return q.opts.map((o,i)=>'<button class="opt" data-i="'+i+'" onclick="pickOpt('+i+')">'+o+'</button>').join('');
  const f=(id,p)=>'<input class="sm" id="'+id+'" inputmode="numeric" placeholder="'+p+'" autocomplete="off">';
@@ -705,12 +725,14 @@ function check(){const q=cur.qs[cur.i],qid=cur.qids[cur.i];const fb=document.get
  if(q.k==='ch'&&cur.sel===null){fb.innerHTML='<div class="msg no">בחר תשובה ואז לחץ על בדיקה.</div>';return}
  if(q.k!=='ch'&&!(q.k==='mix'?(val('a0')||val('a1')):val('a0'))){fb.innerHTML='<div class="msg no">כתוב את התשובה ואז לחץ על בדיקה.</div>';return}
  cur.tries++;const ok=correct(q);
- if(ok){if(cur.tries===1){cur.first++;if(!(qid in S.q.first)){S.q.first[qid]=true;touchQ(qid,q);save()}}cur.res.push(cur.tries===1?1:2);fb.innerHTML='<div class="msg ok">'+['יפה!','נכון!','מצוין!','בדיוק!'][cur.i%4]+(cur.tries>1?' ניסית שוב והצלחת, וזה מה שחשוב.':'')+'</div>';fin(go)}
- else if(cur.tries===1){if(!(qid in S.q.first))S.q.first[qid]=false;S.q.attempts[qid]=(S.q.attempts[qid]||0)+1;S.q.hints[qid]=(S.q.hints[qid]||0)+1;touchQ(qid,q);save();fb.innerHTML='<div class="msg no">כמעט, נסה שוב. 💪<br>רמז: '+q.h+'</div>'}
- else{S.q.attempts[qid]=(S.q.attempts[qid]||0)+1;S.q.hints[qid]=(S.q.hints[qid]||0)+1;touchQ(qid,q);save();cur.res.push(0);fb.innerHTML='<div class="msg no">זה קורה. הנה איך עושים את זה:<br>'+q.e+'<br>התשובה: '+answerHtml(q)+'</div>';fin(go)}}
+ if(ok){if(cur.tries===1){cur.first++;if(cur.kind!=='extra'&&!(qid in S.q.first)){S.q.first[qid]=true;touchQ(qid,q);save()}}cur.res.push(cur.tries===1?1:2);fb.innerHTML='<div class="msg ok">'+['יפה!','נכון!','מצוין!','בדיוק!'][cur.i%4]+(cur.tries>1?' ניסית שוב והצלחת, וזה מה שחשוב.':'')+'</div>';fin(go)}
+ else if(cur.tries===1){if(cur.kind!=='extra'){if(!(qid in S.q.first))S.q.first[qid]=false;S.q.attempts[qid]=(S.q.attempts[qid]||0)+1;S.q.hints[qid]=(S.q.hints[qid]||0)+1;touchQ(qid,q);save();}fb.innerHTML='<div class="msg no">כמעט, נסה שוב. 💪<br>רמז: '+q.h+'</div>'}
+ else{if(cur.kind!=='extra'){S.q.attempts[qid]=(S.q.attempts[qid]||0)+1;S.q.hints[qid]=(S.q.hints[qid]||0)+1;touchQ(qid,q);save();}cur.res.push(0);fb.innerHTML='<div class="msg no">זה קורה. הנה איך עושים את זה:<br>'+q.e+'<br>התשובה: '+answerHtml(q)+'</div>';fin(go)}}
 function fin(go){go.textContent=cur.i<cur.qs.length-1?'לשאלה הבאה':'סיום';go.dataset.next=1;$.querySelectorAll('input').forEach(x=>x.disabled=true);$.querySelectorAll('.opt').forEach(x=>x.disabled=true)}
 function nextQ(){if(cur.i<cur.qs.length-1){cur.i++;show();window.scrollTo(0,0)}else done()}
 function done(){const n=cur.qs.length,first=cur.first;
+ if(cur.kind==='extra'){const id=cur.id;extraRuns[id]=(extraRuns[id]||0)+1;try{localStorage.setItem(EXTRA_KEY,JSON.stringify(extraRuns))}catch(e){}
+  $.innerHTML='<div class="card" style="text-align:center"><h2>סיימת את הסט הנוסף!</h2><p>הסט הנוסף לא משנה את רצף התרגול היומי.</p><button class="btn sec" onclick="start(\''+id+'\')">עוד פעם עם תרגילים חדשים</button><button class="btn sec" onclick="home()">למסך הראשי</button></div>';return}
  if(cur.kind==='set'){const id=cur.id;S.done[id]=Math.max(S.done[id]||0,first);S.runs[id]=(S.runs[id]||0)+1;S.fish++;S.log.push({d:new Date().toISOString().slice(0,16),id,first,n,res:cur.res});S.log=S.log.slice(-200);save();
   window.giladTrack?.milestone('set_complete',{set:id,first,total:n});
   const f=FISH[(S.fish-1)%FISH.length];const nx=nextId();
