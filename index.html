@@ -809,8 +809,8 @@ EXTRA_SETS.push(...extraCore,...extraReviews);
 const EXTRA_IDS=EXTRA_SETS.map(s=>s.id);
 function build(id,variant){const i=SETS.findIndex(s=>s.id===id),j=EXTRA_IDS.indexOf(id);const s=i>=0?SETS[i]:EXTRA_SETS[j];const seed=(i>=0?(i+1)*1000:200000+[...id].reduce((h,c)=>(Math.imul(h,31)+c.charCodeAt(0))>>>0,7))+variant*37+7;return s.g(mk(seed))}
 if(typeof module!=='undefined')module.exports={SETS,ORDER,build,fmt};
-const VERSION='2026-10-28-c';
-const FOCUS={tr:'Q',label:'חילוק שברים',note:'החומר שנלמד עכשיו בכיתה (עמ׳ 39–44)',updated:'28.10.2026'};
+const VERSION='2026-12-16-class-practice';
+const FOCUS={tr:'H',ids:['H1','B10','T4','S6'],label:'שבר כחלק מכמות',note:'תרגול לפי נושא שיעורי הבית, לא מיקוד למבחן',updated:'16.12.2026'};
 const KEY='giladica-v1';
 const DEF={done:{},runs:{},fish:0,log:[],q:{first:{},attempts:{},hints:{},text:{}},exams:[],daily:{streak:0,last:null,done:{}},theme:'light',asg:[],asgRes:[]};
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
@@ -819,7 +819,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 try{document.documentElement.dataset.theme=S.theme}catch(e){}
 const $=document.getElementById('app');
 const FISH=['🐟','🐠','🐡','🦈','🐙','🦀','🐳','🦑','🐬','🦞','🐋','🦭','🐢','🪼','🦐','🐚'];
-const TRACKS=[['Z','חזרה אחרונה לפני המבחן 🏁'],['H','חזרה למבדק 📋'],['D','עשרוניים: עוד תרגול 🔢'],['S','חיבור וכפל שברים ➕✖️'],['T','הכנה למבחן 🎯'],['B','שבר כמנת חילוק (החומר מהכיתה)'],['A','מחזקים את הבסיס'],['N','תוכנית שנתית ו׳: ישר המספרים וצפיפות 🆕'],['W','תוכנית שנתית ו׳: הכמות מהחלק 🆕'],['Q','חילוק שברים — החומר בכיתה עכשיו ⭐'],['X','תוכנית שנתית ו׳: כפל וחילוק עשרוניים 🆕'],['Y','תוכנית שנתית ו׳: יחס 🆕'],['P','תוכנית שנתית ו׳: אחוזים 🆕'],['U','תוכנית שנתית ו׳: מידות עשרוניות 🆕'],['K','תוכנית שנתית ו׳: קנה מידה 🆕'],['C','תוכנית שנתית ו׳: מעגל ועיגול 🆕'],['V','תוכנית שנתית ו׳: גופים ונפחים 🆕'],['R','תוכנית שנתית ו׳: נתונים והסתברות 🆕'],['E','תוכנית שנתית ו׳: הרחבה ובעיות כוללות 🆕']];
+const TRACKS=[['Z','חזרה אחרונה לפני המבחן 🏁'],['H','חזרה למבדק 📋'],['D','עשרוניים: עוד תרגול 🔢'],['S','חיבור וכפל שברים ➕✖️'],['T','הכנה למבחן 🎯'],['B','שבר כמנת חילוק (החומר מהכיתה)'],['A','מחזקים את הבסיס'],['N','תוכנית שנתית ו׳: ישר המספרים וצפיפות 🆕'],['W','תוכנית שנתית ו׳: הכמות מהחלק 🆕'],['Q','חילוק שברים'],['X','תוכנית שנתית ו׳: כפל וחילוק עשרוניים 🆕'],['Y','תוכנית שנתית ו׳: יחס 🆕'],['P','תוכנית שנתית ו׳: אחוזים 🆕'],['U','תוכנית שנתית ו׳: מידות עשרוניות 🆕'],['K','תוכנית שנתית ו׳: קנה מידה 🆕'],['C','תוכנית שנתית ו׳: מעגל ועיגול 🆕'],['V','תוכנית שנתית ו׳: גופים ונפחים 🆕'],['R','תוכנית שנתית ו׳: נתונים והסתברות 🆕'],['E','תוכנית שנתית ו׳: הרחבה ובעיות כוללות 🆕']];
 const nextId=()=>ORDER.find(id=>!S.done[id])||null;
 const setOf=id=>SETS.find(s=>s.id===id)||EXTRA_SETS.find(s=>s.id===id);
 const EXTRA_KEY='giladica-optional-practice-v1';
@@ -875,7 +875,7 @@ function clearTestDate(){S.testDate=null;save();parent_()}
 function home(filter=null,onlyExtra=false,focusSearch=true){cur=null;const nx=nextId();const nd=Object.keys(S.done).length;const searching=filter!==null;filter=filter??'';
  let h='<div class="top"><h1>גלעדיקה 🎣</h1><button class="lnk" onclick="toggleTheme()" title="מצב כהה">'+(S.theme==='dark'?'☀️':'🌙')+'</button></div><div class="card"><b>'+nd+' מתוך '+SETS.length+' סטים הושלמו</b><div class="prog"><i style="width:'+(nd/SETS.length*100)+'%"></i></div>'+
  ((S.daily.done&&S.daily.done[dateKey()])?'<div style="text-align:center;padding:6px 0"><b>⭐ התרגול היומי הושלם היום — רצף '+(S.daily.streak||0)+' ימים. כל הכבוד!</b></div>':'<button class="btn big" onclick="openDaily()">★ התרגול היומי</button><div style="color:var(--mut);font-size:15px">10 שאלות, כ־10 דקות · '+FOCUS.label+'<br>8 תשובות נכונות ממשיכות את הרצף ('+(S.daily.streak||0)+' ימים).</div>')+
- '<a class="btn sec" style="text-align:center;text-decoration:none" href="/fraction-of-quantity/">הכנה למבחן: שבר כחלק מכמות</a></div>';
+ '<a class="btn sec" style="text-align:center;text-decoration:none" href="/fraction-of-quantity/">תרגול ממוקד: שבר כחלק מכמות</a></div>';
  const tm=testMode();if(tm)h+='<div class="card" style="border:2px solid #d1495b"><b>🎯 מבחן בעוד '+(tm.days===0?'היום!':tm.days===1?'יום אחד':tm.days+' ימים')+'</b> ('+tm.date.split('-').reverse().join('.')+'). מיקוד המבחן טרם הוזן — התרגול היומי מבוסס בינתיים על חומר הכיתה ('+FOCUS.label+') ונקודות החולשה. מומלץ כל יום גם מבחן עם שעון. <button class="btn" onclick="openSim()">⏱ מבחן עם שעון</button></div>';
  h+='<details class="card home-fold"><summary>עוד דרכים לתרגל</summary>'+
  (nx?'<button class="btn sec" onclick="openSet(\''+nx+'\')">הסט הבא: '+setOf(nx).n+'</button>':'<div class="fish">🏆</div><b>סיימת את כל הסטים! אפשר לחזור לכל סט ולנסות שוב.</b>')+
@@ -958,7 +958,7 @@ function dailyRefs(){
   oldPick=[focus[0],focus[0],focus[1],...rest].filter(Boolean).slice(0,4);
   while(oldPick.length<4)oldPick.push(pool[Math.floor(r()*pool.length)]);
  }
- const focusIds=ORDER.filter(id=>setOf(id).tr===FOCUS.tr);
+ const focusIds=FOCUS.ids||ORDER.filter(id=>setOf(id).tr===FOCUS.tr);
  let focusPick=[];
  if(focusIds.length){
   const fs=focusIds.slice().sort((a,b)=>w(b)-w(a));
@@ -982,7 +982,7 @@ function dailyRefs(){
 }
 function openDaily(){const k=dateKey();
  if(S.daily.done[k]){$.innerHTML='<div class="top"><button class="lnk" onclick="home()">חזרה</button></div><div class="card" style="text-align:center"><div class="fish">⭐</div><h2>התרגול היומי הושלם היום</h2><p>רצף נוכחי: <b>'+S.daily.streak+' ימים</b>. חזור מחר לאתגר חדש.</p><button class="btn sec" onclick="home()">למסך הראשי</button></div>';return}
- $.innerHTML='<div class="top"><button class="lnk" onclick="home()">חזרה</button></div><div class="card" style="text-align:center"><div class="fish">★</div><h2>התרגול היומי</h2><p>10 שאלות ליום, בערך 10 דקות. מתחיל קל ועולה בהדרגה. השאלות נבחרות במיוחד בשבילך: <b>'+FOCUS.label+'</b> — החומר שנלמד עכשיו בכיתה, חיזוק מהמבחן האחרון ומהנושאים שמאתגרים אותך, ועוד 2 שאלות העשרה מהנושא הבא בתוכנית (העשרה בלבד, לא חומר חובה). לקראת מבחן התרגול עובר לבד למצב חזרה על חומר הכיתה ונקודות החולשה — עד שמיקי יזין את מיקוד המבחן.<br>8 תשובות נכונות מאריכות את הרצף (עכשיו: '+(S.daily.streak||0)+' ימים).</p><button class="btn big" onclick="startDaily()">יאללה</button></div>'}
+ $.innerHTML='<div class="top"><button class="lnk" onclick="home()">חזרה</button></div><div class="card" style="text-align:center"><div class="fish">★</div><h2>התרגול היומי</h2><p>10 שאלות ליום, בערך 10 דקות. מתחיל קל ועולה בהדרגה. השאלות נבחרות במיוחד בשבילך: <b>'+FOCUS.label+'</b> הוא נושא שיעורי הבית. בתרגול יש גם שאלות חזרה, וביום רגיל עד 2 שאלות העשרה (לא חומר חובה). לקראת מבחן התרגול עובר לבד למצב חזרה על חומר הכיתה ונקודות החולשה — עד שמיקי יזין את מיקוד המבחן.<br>8 תשובות נכונות מאריכות את הרצף (עכשיו: '+(S.daily.streak||0)+' ימים).</p><button class="btn big" onclick="startDaily()">יאללה</button></div>'}
 function startDaily(){const refs=dailyRefs();S.daily.used=S.daily.used||[];S.daily.used.push({d:dateKey(),ids:[...new Set(refs.map(x=>x.set))]});S.daily.used=S.daily.used.slice(-10);save();startRefs('התרגול היומי',refs,'daily')}
 /* ---- practice exam: 12 questions across all tracks ---- */
 function openExam(){const s=giladSnap(),refs=[];const used=new Set();
@@ -1101,7 +1101,7 @@ async function importProgress(e){try{const x=JSON.parse(await e.target.files[0].
 function bk(){document.getElementById('bk').innerHTML='<textarea id="bt">'+JSON.stringify(S)+'</textarea><button class="btn sec" onclick="try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(document.getElementById(\'bt\').value));save();home()}catch(e){alert(\'לא תקין\')}">שחזר מהטקסט</button>'}
 home();
 
-function chkVer(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);if(m&&m[1]!==VERSION&&!document.getElementById('newv')){const d=document.createElement('div');d.id='newv';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9;background:#b86e00;color:#fff;padding:10px;text-align:center;font-size:17px';d.innerHTML='יש גרסה חדשה עם תרגילים חדשים. <button style="font:inherit;padding:4px 12px;border-radius:8px;border:0;margin-inline-start:8px" onclick="location.replace(location.pathname+\'?v=\'+Date.now())">לחץ כאן לעדכון</button>';document.body.appendChild(d)}}).catch(()=>{})}
+function chkVer(){fetch(location.pathname+'?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const VERSION='([^']+)'/);if(m&&m[1]!==VERSION&&!document.getElementById('newv')){const d=document.createElement('div');d.id='newv';d.style.cssText='position:fixed;top:0;left:0;right:0;z-index:9;background:#b86e00;color:#fff;padding:10px;text-align:center;font-size:17px';d.innerHTML='יש גרסה חדשה של גלעדיקה. <button style="font:inherit;padding:4px 12px;border-radius:8px;border:0;margin-inline-start:8px" onclick="location.replace(location.pathname+\'?v=\'+Date.now())">לחץ כאן לעדכון</button>';document.body.appendChild(d)}}).catch(()=>{})}
 chkVer();document.addEventListener('visibilitychange',()=>{if(!document.hidden)chkVer()});setInterval(chkVer,300000);
 if(typeof module!=='undefined')module.exports.gilad={snap:()=>giladSnap(),plan:giladPlan,dailyRef,S:()=>S};
 
