@@ -67,6 +67,7 @@ textarea{width:100%;height:90px;font-family:inherit;border:1px solid var(--line)
  #prt h1{font-size:20px}
  #prt .pw{height:40px}
 }
+.home-fold>summary,.home-track>summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:700}.home-track{border-block-start:1px solid var(--mut)}.home-fold[open]>summary{margin-bottom:8px}.home-fold:not([open]){padding-block:4px}.home-track small{color:var(--mut)}
 </style><link rel="manifest" href="manifest.json?v=2">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -663,20 +664,22 @@ function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';document.document
 function testMode(){if(!S.testDate)return null;const days=Math.ceil((new Date(S.testDate+'T09:00:00')-Date.now())/864e5);return days>=0&&days<=6?{date:S.testDate,days}:null}
 function saveTestDate(){const v=document.getElementById('testDateIn').value;S.testDate=v||null;save();parent_()}
 function clearTestDate(){S.testDate=null;save();parent_()}
-function home(filter=''){cur=null;const nx=nextId();const nd=Object.keys(S.done).length;
+function home(filter=null){cur=null;const nx=nextId();const nd=Object.keys(S.done).length;const searching=filter!==null;filter=filter??'';
  let h='<div class="top"><h1>גלעדיקה 🎣</h1><button class="lnk" onclick="toggleTheme()" title="מצב כהה">'+(S.theme==='dark'?'☀️':'🌙')+'</button></div><div class="card"><b>'+nd+' מתוך '+SETS.length+' סטים הושלמו</b><div class="prog"><i style="width:'+(nd/SETS.length*100)+'%"></i></div>'+
- ((S.daily.done&&S.daily.done[dateKey()])?'<div style="text-align:center;padding:6px 0"><b>⭐ התרגול היומי הושלם היום — רצף '+(S.daily.streak||0)+' ימים. כל הכבוד!</b></div>':'<button class="btn big" onclick="openDaily()">★ התרגול היומי</button><div style="color:var(--mut);font-size:15px">10 שאלות ליום, בערך 10 דקות. עכשיו מתמקדים ב'+FOCUS.label+' — החומר שנלמד בכיתה. 8 נכונות מאריכות את הרצף (עכשיו '+(S.daily.streak||0)+' ימים).</div>')+
- (nx?'<div style="margin-top:10px"><button class="btn sec" onclick="openSet(\''+nx+'\')">הסט של היום: '+setOf(nx).n+'</button></div>':'<div class="fish">🏆</div><b>סיימת את כל הסטים! אפשר לחזור לכל סט ולנסות שוב.</b>')+'</div>';
- h+='<div class="card"><a class="btn sec" style="text-align:center;text-decoration:none" href="/fraction-of-quantity/">הכנה למבחן: שבר כחלק מכמות</a></div>';
- h+='<div class="toolrow"><button class="tbtn" onclick="openExam()">📝 מבחן תרגול</button><button class="tbtn" onclick="openSim()">⏱ מבחן עם שעון</button><button class="tbtn" onclick="liveStats.openWeak(true)">💪 דף תרגול אישי</button></div>';
+ ((S.daily.done&&S.daily.done[dateKey()])?'<div style="text-align:center;padding:6px 0"><b>⭐ התרגול היומי הושלם היום — רצף '+(S.daily.streak||0)+' ימים. כל הכבוד!</b></div>':'<button class="btn big" onclick="openDaily()">★ התרגול היומי</button><div style="color:var(--mut);font-size:15px">10 שאלות, כ־10 דקות · '+FOCUS.label+'<br>8 תשובות נכונות ממשיכות את הרצף ('+(S.daily.streak||0)+' ימים).</div>')+
+ '<a class="btn sec" style="text-align:center;text-decoration:none" href="/fraction-of-quantity/">הכנה למבחן: שבר כחלק מכמות</a></div>';
  const tm=testMode();if(tm)h+='<div class="card" style="border:2px solid #d1495b"><b>🎯 מבחן בעוד '+(tm.days===0?'היום!':tm.days===1?'יום אחד':tm.days+' ימים')+'</b> ('+tm.date.split('-').reverse().join('.')+'). מיקוד המבחן טרם הוזן — התרגול היומי מבוסס בינתיים על חומר הכיתה ('+FOCUS.label+') ונקודות החולשה. מומלץ כל יום גם מבחן עם שעון. <button class="btn" onclick="openSim()">⏱ מבחן עם שעון</button></div>';
- h+='<div class="card"><b>האוסף שלי</b><div class="grid">'+(S.fish?Array.from({length:S.fish},(_,i)=>FISH[i%FISH.length]).join(''):'<span style="font-size:16px;color:var(--mut)">כל סט שמסיימים מוסיף דג חדש.</span>')+'</div></div>';
- h+='<input class="in" style="font-size:17px;text-align:right;direction:rtl" placeholder="חיפוש סט…" oninput="home(this.value)" value="'+esc(filter)+'">';
- for(const [tr,name] of TRACKS){const ids=ORDER.filter(i=>setOf(i).tr===tr&&(!filter||setOf(i).n.includes(filter)));if(!ids.length)continue;
-  h+='<div class="sec-h">'+name+'</div>';
-  for(const id of ids){const s=setOf(id),d=S.done[id];h+='<button class="set'+(d?' done':'')+(id===nx?' next':'')+'" onclick="openSet(\''+id+'\')"><span class="no">'+(d?'✓':id)+'</span><span>'+s.n+(d?'<small>עשית '+(S.runs[id]||1)+' פעמים</small>':'')+'</span>'+(id===nx?'<span class="tag">הבא</span>':'')+'</button>'}}
- h+='<p style="text-align:center"><button class="lnk" onclick="parent_()">להורה</button></p>';$.innerHTML=h;window.scrollTo(0,0);
- const si=$.querySelector('input.in');if(si&&filter){si.focus();si.setSelectionRange(si.value.length,si.value.length)}}
+ h+='<details class="card home-fold"><summary>עוד דרכים לתרגל</summary>'+
+ (nx?'<button class="btn sec" onclick="openSet(\''+nx+'\')">הסט הבא: '+setOf(nx).n+'</button>':'<div class="fish">🏆</div><b>סיימת את כל הסטים! אפשר לחזור לכל סט ולנסות שוב.</b>')+
+ '<div class="toolrow"><button class="tbtn" onclick="openExam()">📝 מבחן תרגול</button><button class="tbtn" onclick="openSim()">⏱ מבחן עם שעון</button><button class="tbtn" onclick="liveStats.openWeak(true)">💪 דף תרגול אישי</button></div></details>';
+ h+='<details id="home-library" class="card home-fold"'+(searching?' open':'')+'><summary>כל הסטים · לפי נושא</summary><input class="in" style="font-size:17px;text-align:right;direction:rtl" aria-label="חיפוש סט" placeholder="חיפוש סט…" oninput="home(this.value)" value="'+esc(filter)+'">';
+ let found=0;for(const [tr,name] of TRACKS){const ids=ORDER.filter(i=>setOf(i).tr===tr&&(!filter||setOf(i).n.includes(filter)));if(!ids.length)continue;
+  found+=ids.length;h+='<details class="home-track"'+(filter?' open':'')+'><summary>'+name+' <small>('+ids.length+')</small></summary>';
+  for(const id of ids){const s=setOf(id),d=S.done[id];h+='<button class="set'+(d?' done':'')+(id===nx?' next':'')+'" onclick="openSet(\''+id+'\')"><span class="no">'+(d?'✓':id)+'</span><span>'+s.n+(d?'<small>עשית '+(S.runs[id]||1)+' פעמים</small>':'')+'</span>'+(id===nx?'<span class="tag">הבא</span>':'')+'</button>'}h+='</details>'}
+ if(!found)h+='<p>לא נמצאו סטים.</p>';h+='</details>';
+ h+='<details class="card home-fold"><summary>האוסף שלי'+(S.fish?' · '+S.fish:'')+'</summary><div class="grid">'+(S.fish?Array.from({length:S.fish},(_,i)=>FISH[i%FISH.length]).join(''):'<span style="font-size:16px;color:var(--mut)">כל סט שמסיימים מוסיף דג חדש.</span>')+'</div></details><p style="text-align:center"><button class="lnk" onclick="parent_()">להורה</button></p>';
+ $.innerHTML=h;if(!searching)window.scrollTo(0,0);
+ const si=$.querySelector('#home-library input');if(si&&searching){si.focus({preventScroll:true});si.setSelectionRange(si.value.length,si.value.length)}}
 function openSet(id){const s=setOf(id);
  $.innerHTML='<div class="top"><button class="lnk" onclick="home()">חזרה</button></div><h2>'+id+'. '+s.n+'</h2><div class="card">'+s.i+'</div><div class="box">8 שאלות קצרות. אם משהו לא יוצא, יש רמז. אין ציון ואין שעון.</div><button class="btn big" onclick="start(\''+id+'\')">יאללה, מתחילים</button>'}
 function start(id){window.giladTrack?.mode('practice',id);const v=S.runs[id]||0;cur={kind:'set',id,v,i:0,first:0,tries:0,sel:null,res:[]};cur.qs=build(id,v);cur.qids=cur.qs.map((_,k)=>id+':'+v+':'+k);show()}
